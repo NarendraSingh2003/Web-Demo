@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanRest Landing</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    // Enhanced animation system for all elements
+    document.addEventListener("DOMContentLoaded", function () {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // ======= 1. DEFAULT ANIMATIONS (for animate-on-scroll) =======
+      document.querySelectorAll(".animate-on-scroll").forEach((elem) => {
+        const animType = elem.dataset.anim || "fade-up";
+        const delay = elem.dataset.delay || 0;
+        const stagger = elem.dataset.stagger || 0;
+
+        let fromVars = { opacity: 0 };
+        let toVars = {
+          opacity: 1,
+          duration: 1,
+          delay: parseFloat(delay),
+          ease: "power2.out"
+        };
+
+        switch (animType) {
+          case "fade-up": fromVars.y = 50; toVars.y = 0; break;
+          case "fade-down": fromVars.y = -50; toVars.y = 0; break;
+          case "fade-left": fromVars.x = -50; toVars.x = 0; break;
+          case "fade-right": fromVars.x = 50; toVars.x = 0; break;
+          case "zoom-in": fromVars.scale = 0.8; toVars.scale = 1; break;
+          case "rotate-in": fromVars.rotate = 15; toVars.rotate = 0; break;
+        }
+
+        // If element has children and stagger is set
+        if (elem.children.length > 0 && stagger > 0) {
+          fromVars.stagger = parseFloat(stagger);
+          gsap.fromTo(elem.children, fromVars, {
+            ...toVars,
+            scrollTrigger: {
+              trigger: elem,
+              start: "top 75%",
+              once: true
+            }
+          });
+        }
+        // Single element animation
+        else {
+          gsap.fromTo(elem, fromVars, {
+            ...toVars,
+            scrollTrigger: {
+              trigger: elem,
+              start: "top 75%",
+              once: true
+            }
+          });
+        }
+      });
+
+      // ======= 2. SPECIAL ANIMATIONS (for complex sections) =======
+      // Example: Logo bars with staggered animations
+      gsap.utils.toArray(".logo-bar").forEach(bar => {
+        gsap.from(bar.children, {
+          opacity: 0,
+          y: 30,
+          duration: 0.8,
+          stagger: 0.15,
+          scrollTrigger: {
+            trigger: bar,
+            start: "top 75%",
+            once: true
+          }
+        });
+      });
+
+      // Example: Cards with individual animations
+      gsap.utils.toArray(".card").forEach(card => {
+        gsap.from(card, {
+          opacity: 0,
+          y: 30,
+          duration: 0.8,
+          scrollTrigger: {
+            trigger: card,
+            start: "top 80%",
+            once: true
+          }
+        });
+      });
+
+      // Animate progress bars (0% → actual %)
+      gsap.utils.toArray(".rating-section .progress").forEach((progressBar) => {
+        const targetWidth = progressBar.style.width; // Get % from HTML (e.g., "97%")
+
+        // Reset to 0% initially
+        gsap.set(progressBar, { scaleX: 0, transformOrigin: "left center" });
+
+        // Animate to full width
+        gsap.to(progressBar, {
+          scaleX: 1, // GSAP scales from 0 to 1 (like 0% → 100%)
+          duration: 1.5,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: progressBar.parentElement, // Trigger on parent (.progress-bar)
+            start: "top 80%",
+            once: true,
+          },
+          // Dynamic label counter (optional)
+          onUpdate: function () {
+            const currentProgress = Math.round(this.progress() * parseInt(targetWidth));
+            const percentLabel = progressBar.closest(".rating").querySelector(".percent");
+            if (percentLabel) percentLabel.textContent = `${currentProgress}%`;
+          }
+        });
+      });
+      // Animate % labels (0 → target number)
+      gsap.utils.toArray(".rating-section .percent").forEach((label) => {
+        const targetPercent = parseInt(label.textContent); // e.g., 97
+        gsap.fromTo(label,
+          { textContent: 0 },
+          {
+            textContent: targetPercent,
+            duration: 1.5,
+            ease: "power1.out",
+            scrollTrigger: {
+              trigger: label.closest(".rating"),
+              start: "top 80%",
+              once: true,
+            },
+            snap: { textContent: 1 } // Ensures whole numbers
+          }
+        );
+      });
+    });
+  </script>
+</head>
+
+<body>
+
+  <div class="main">
+    <header class="header">
+      <div class="logo animate-on-scroll" data-anim="fade-left">UrbanRest.</div>
+      <nav class="navbar">
+        <a href="#" class="nav-link">Home
+          <span id="line1" class="line"></span>
+          <span id="line2" class="line"></span>
+        </a>
+        <a href="#" class="nav-link">About Us
+          <span id="line1" class="line"></span>
+          <span id="line2" class="line"></span>
+        </a>
+        <a href="#" class="nav-link">Cottages
+          <span id="line1" class="line"></span>
+          <span id="line2" class="line"></span>
+        </a>
+        <div class="nav-link">Pages +
+          <span id="line1" class="line"></span>
+          <span id="line2" class="line"></span>
+        </div>
+      </nav>
+      <a href="#" class="contact-btn">Contact Us</a>
+    </header>
+
+    <section class="hero" style="display: flex; flex-direction: column; gap: -500px;">
+      <div class="top animate-on-scroll" data-anim="fade-down"
+        style="display: flex; width: 100%; justify-content: space-between; align-items: flex-start; ">
+        <h2 style="font-size: 6rem; width: 100%;">Discover the Art of Peaceful Living</h2>
+        <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none">
+          <path d="M18.3731 5.64508L5.78523 18.2146M15.527 18.3723L5.63603 18.3638L5.62754 8.4728" stroke="#22439D"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="bottom" style="display: flex; align-items: end; gap: 28px;">
+        <div class="bottom-left animate-on-scroll" data-anim="fade-left"
+          style="width: 40%; display: flex; flex-direction: column; gap: 16px;">
+          <div class="upper-bottom-left"
+            style="padding: 2vw; background-color: #EDE3D1; border-radius: 18px; color: #22439D; line-height: 24px; font-weight: 500;">
+            <p>Leave the chaos behind. UrbanRest brings you closer to nature with cozy stays designed for rest,
+              reflection, and simplicity.</p>
+          </div>
+          <div class="lower-bottom-left" style="display: flex; justify-content: space-between; gap: 16px;">
+            <div class="lower-first-bottom-left"
+              style="display: flex; flex-direction: column; align-items: center; width: 100%; background-color: #22439D; color: white; padding: 2vw; border-radius: 18px; gap: 8px;">
+              <h1>230M+</h1>
+              <p>Loyal Customers</p>
+            </div>
+            <div class="lower-second-bottom-left"
+              style="display: flex; flex-direction: column; align-items: center; width: 100%; background-color: #22439D; color: white; padding: 2vw; border-radius: 18px; gap: 8px;">
+              <h1>230M+</h1>
+              <p>Loyal Customers</p>
+            </div>
+          </div>
+
+
+
+
+        </div>
+        <div class="bottom-right animate-on-scroll" data-anim="fade-right" style="width: 60%;">
+          <img style="width: 100%;"
+            src="https://nva.nirmanavisual.com/urbanrest/wp-content/uploads/sites/13/2025/06/Group-71-1.png" alt="">
+        </div>
+      </div>
+    </section>
+
+
+    <section class="partners-section">
+      <div class="container">
+        <h2 class="section-title animate-on-scroll" data-anim="fade-up">Our Partner</h2>
+        <p class="section-subtitle animate-on-scroll" data-anim="fade-up">
+          Trusted by leading brands who share our passion for peaceful living.
+        </p>
+
+        <div class="logo-bar animate-on-scroll" data-anim="fade-down">
+          <div class="logo-item">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L2 9v6l10 7 10-7V9z" />
+            </svg>
+            Logoipsum
+          </div>
+          <div class="logo-item">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke="#f8f2e9" fill="none" stroke-width="2" />
+            </svg>
+            Logoipsum
+          </div>
+          <div class="logo-item">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" fill="#f8f2e9" />
+              <circle cx="12" cy="8" r="1.5" fill="#1e3a8a" />
+              <circle cx="8" cy="14" r="1.5" fill="#1e3a8a" />
+              <circle cx="16" cy="14" r="1.5" fill="#1e3a8a" />
+            </svg>
+            Logoipsum
+          </div>
+          <div class="logo-item">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 4c-4 0-8 4-8 8h4c0-2.2 1.8-4 4-4s4 1.8 4 4h4c0-4-4-8-8-8z" />
+            </svg>
+            Logoipsum
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="nature-section">
+      <div class="content">
+        <h2 class="animate-on-scroll" data-anim="fade-up" data-delay="0.1">Living With Nature<br>Living Off The Crowd
+        </h2>
+        <p class="description animate-on-scroll" data-anim="fade-up" data-delay="0.2">
+          Escape into nature where quiet moments and slow<br>
+          living bring you back to what truly matters.
+        </p>
+        <div class="stats">
+          <div class="stat-box animate-on-scroll" data-anim="zoom-in" data-delay="0.3">
+            <h3>37+</h3>
+            <p>Cozy Retreats<br>Across Nature</p>
+          </div>
+          <div class="stat-box animate-on-scroll" data-anim="zoom-in" data-delay="0.4">
+            <h3>24/7</h3>
+            <p>Guest Support<br>Always On</p>
+          </div>
+          <div class="stat-box animate-on-scroll" data-anim="zoom-in" data-delay="0.5">
+            <h3>230M+</h3>
+            <p>Loyal Customers<br>Worldwide</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="image-box animate-on-scroll" data-anim="fade-left" data-delay="0.6">
+        <img src="imageblue.png" alt="Cottage" />
+      </div>
+    </section>
+
+
+    <section class="services-section animate-on-scroll" data-anim="fade-up">
+      <div class="services-container">
+        <div class="services-left">
+          <h1>Stay Chill, We Got You Covered</h1>
+          <p>
+            Escape the noise and unwind in our thoughtfully designed cottages where comfort meets nature in perfect
+            harmony
+          </p>
+          <a href="#" class="learn-more-btn">Learn More →</a>
+        </div>
+        <div class="services-right">
+          <div class="card animate-on-scroll" data-anim="fade-up" data-delay="0.5">
+            <div class="icon">📞</div>
+            <h3>24/7 Services</h3>
+            <p>Anytime you need us, we’re just a call away day or night.</p>
+          </div>
+          <div class="card animate-on-scroll" data-anim="fade-up" data-delay="0.8">
+            <div class=" icon">🍽️</div>
+            <h3>Breakfast</h3>
+            <p>Start your day with a fresh, hearty meal made with love.</p>
+          </div>
+          <div class="card large animate-on-scroll" data-anim="fade-up" data-delay="1">
+            <div class="icon">🧺</div>
+            <h3>Laundry</h3>
+            <p>Stay fresh every day with our convenient laundry service.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="rating-section">
+      <div class="container">
+        <!-- Left-side content (slides from LEFT) -->
+        <div class="content animate-on-scroll" data-anim="fade-left" data-delay="0.1">
+          <h1>Discovering Peace<br>In Nature’s Simplicity</h1>
+          <p>Recharge in cozy spaces surrounded by nature...</p>
+
+          <!-- Ratings (staggered) -->
+          <div class="rating animate-on-scroll" data-anim="fade-left" data-delay="0.2">
+            <div class="label">
+              <span>Safety Rating</span>
+              <span class="percent">97%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress" style="width: 97%"></div>
+            </div>
+          </div>
+
+          <div class="rating animate-on-scroll" data-anim="fade-left" data-delay="0.3">
+            <div class="label">
+              <span>Quality Standards</span>
+              <span class="percent">90%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress" style="width: 90%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-side image (slides from RIGHT) -->
+        <div class="image-container animate-on-scroll" data-anim="fade-right" data-delay="0.4">
+          <img src="imagebrown.png" alt="House in Nature" />
+        </div>
+      </div>
+    </section>
+
+
+
+
+    <footer class="footer">
+      <div class="newsletter">
+        <div class="newsletter-text">
+          <h2>Subscribe Our <span>newsletter.</span></h2>
+          <p>Stay updated with our latest offers, exclusive deals, and serene getaway tips, delivered straight to your
+            inbox.</p>
+        </div>
+        <form class="newsletter-form">
+          <input type="email" placeholder="Enter your email" required />
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+
+      <div class="footer-content">
+        <div class="footer-column">
+          <h3>UrbanRest.</h3>
+          <p>Experience a restful stay far from the city noise. At UrbanRest, we believe true comfort begins with
+            simplicity and quiet beauty.</p>
+        </div>
+
+        <div class="footer-column">
+          <h4>About Us</h4>
+          <ul>
+            <li>Home</li>
+            <li>About Us</li>
+            <li>Cottages</li>
+            <li>Cottage Details</li>
+            <li>Pricings</li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Navigation</h4>
+          <ul>
+            <li>Contact Us</li>
+            <li>FAQ</li>
+            <li>Articles</li>
+            <li>Activities</li>
+            <li>404</li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Information</h4>
+          <p>(105) 115–2920</p>
+          <p>115 Palm Forest,<br />Australia</p>
+          <p>support@urbanrest.com</p>
+          <div class="social-icons">
+            <div class="icon-circle"><i class="fab fa-facebook-f"></i></div>
+            <div class="icon-circle"><i class="fab fa-linkedin-in"></i></div>
+            <div class="icon-circle"><i class="fab fa-instagram"></i></div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+</body>
+
+</html>
